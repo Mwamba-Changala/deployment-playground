@@ -27,7 +27,7 @@ class MessageControllerTest {
         mockMvc.perform(get("/api/message"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.message")
-                        .value("This test should fail"))
+                        .value("Hello from Spring Boot!"))
                 .andExpect(jsonPath("$.version").isNotEmpty());
     }
 }
