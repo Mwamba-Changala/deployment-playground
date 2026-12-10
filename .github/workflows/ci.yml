@@ -15,17 +15,11 @@ jobs:
       - name: Checkout source code
         uses: actions/checkout@v4
 
-      - name: Inspect workspace
-        run: ls -lah
-
       - name: Setup Java 17
-        uses: actions/setup-java@v4
+        uses: actions/setup-java@v5
         with:
           distribution: temurin
           java-version: '17'
-
-      - name: Verify Java version
-        run: java -version
 
       - name: Build and test backend
         working-directory: backend
@@ -34,4 +28,26 @@ jobs:
       - name: Inspect generated artifact
         run: ls -lh backend/target/
 
+  build-frontend:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout source code
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v5
+        with:
+          node-version: '22'
+
+      - name: Install frontend dependencies
+        working-directory: frontend
+        run: npm ci
+
+      - name: Build frontend
+        working-directory: frontend
+        run: npm run build
+
+      - name: Inspect generated files
+        run: ls -lhR frontend/dist/
 
