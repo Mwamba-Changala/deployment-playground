@@ -67,3 +67,23 @@ jobs:
           retention-days: 7
           if-no-files-found: error
 
+
+  deploy:
+    needs: [build-backend, build-frontend]
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Download backend artifact
+        uses: actions/download-artifact@v7
+        with:
+          name: backend-artifact
+          path: deployment/backend/
+
+      - name: Download frontend artifact
+        uses: actions/download-artifact@v7
+        with:
+          name: frontend-artifact
+          path: deployment/frontend/
+
+      - name: Inspect deployment files
+        run: ls -lahR deployment/
