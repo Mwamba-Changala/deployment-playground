@@ -38,7 +38,7 @@ function App() {
     <main className="container">
       <header>
         <span className="eyebrow">CI/CD LEARNING LAB</span>
-        <h1>Deployment Playground</h1>
+        <h1>Deployment Playground V2</h1>
         <p>From code commit to a running application.</p>
       </header>
 

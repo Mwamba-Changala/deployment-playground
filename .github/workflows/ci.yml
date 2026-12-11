@@ -147,4 +147,47 @@ jobs:
              mv -f /opt/cicd-lab/app.jar.new /opt/cicd-lab/app.jar
              sudo -n systemctl restart cicd-lab'
 
+      - name: Transfer frontend assets
+        env:
+          DEPLOY_HOST: ${{ vars.DEPLOY_HOST }}
+          DEPLOY_USER: ${{ vars.DEPLOY_USER }}
+        run: |
+          scp -r \
+            -i ~/.ssh/cicd-deploy \
+            -o IdentitiesOnly=yes \
+            -o StrictHostKeyChecking=yes \
+            -o BatchMode=yes \
+            deployment/frontend/assets/. \
+            "$DEPLOY_USER@$DEPLOY_HOST:/var/www/cicd-lab/assets/"
+
+      - name: Transfer frontend index
+        env:
+          DEPLOY_HOST: ${{ vars.DEPLOY_HOST }}
+          DEPLOY_USER: ${{ vars.DEPLOY_USER }}
+        run: |
+          scp \
+            -i ~/.ssh/cicd-deploy \
+            -o IdentitiesOnly=yes \
+            -o StrictHostKeyChecking=yes \
+            -o BatchMode=yes \
+            deployment/frontend/index.html \
+            "$DEPLOY_USER@$DEPLOY_HOST:/var/www/cicd-lab/index.html.new"
+
+
+      - name: Activate frontend deployment
+        env:
+          DEPLOY_HOST: ${{ vars.DEPLOY_HOST }}
+          DEPLOY_USER: ${{ vars.DEPLOY_USER }}
+        run: |
+          ssh \
+            -i ~/.ssh/cicd-deploy \
+            -o IdentitiesOnly=yes \
+            -o StrictHostKeyChecking=yes \
+            -o BatchMode=yes \
+            "$DEPLOY_USER@$DEPLOY_HOST" \
+            'set -e
+             chmod 644 /var/www/cicd-lab/index.html.new
+             mv -f /var/www/cicd-lab/index.html.new /var/www/cicd-lab/index.html'
+
+
 
