@@ -190,4 +190,56 @@ jobs:
              mv -f /var/www/cicd-lab/index.html.new /var/www/cicd-lab/index.html'
 
 
+      - name: Verify backend health
+        env:
+          DEPLOY_HOST: ${{ vars.DEPLOY_HOST }}
+          DEPLOY_USER: ${{ vars.DEPLOY_USER }}
+        run: |
+          ssh \
+            -i ~/.ssh/cicd-deploy \
+            -o IdentitiesOnly=yes \
+            -o StrictHostKeyChecking=yes \
+            -o BatchMode=yes \
+            "$DEPLOY_USER@$DEPLOY_HOST" \
+            'curl --fail --silent --show-error \
+              --retry 12 \
+              --retry-delay 5 \
+              --retry-connrefused \
+              --max-time 5 \
+              http://127.0.0.1:8080/actuator/health'
+
+      - name: Verify public API
+        env:
+          DEPLOY_HOST: ${{ vars.DEPLOY_HOST }}
+        run: |
+          curl --fail --silent --show-error \
+            --max-time 10 \
+            "http://$DEPLOY_HOST/api/message" \
+            | jq -e '
+                (.message | type == "string") and
+                (.version | type == "string")
+              '
+
+
+      - name: Verify frontend deployment
+        env:
+          DEPLOY_HOST: ${{ vars.DEPLOY_HOST }}
+        run: |
+          curl --fail --silent --show-error \
+            --max-time 10 \
+            "http://$DEPLOY_HOST/" \
+            -o deployed-index.html
+
+          cmp deployment/frontend/index.html deployed-index.html
+
+          for asset in deployment/frontend/assets/*; do
+            curl --fail --silent --show-error \
+              --max-time 10 \
+              "http://$DEPLOY_HOST/assets/$(basename "$asset")" \
+              -o deployed-asset
+
+            cmp "$asset" deployed-asset
+          done
+
+          echo "Frontend smoke tests passed"
 
