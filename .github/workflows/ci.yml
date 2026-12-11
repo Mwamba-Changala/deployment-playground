@@ -117,5 +117,34 @@ jobs:
             "$DEPLOY_USER@$DEPLOY_HOST" \
             'whoami && hostname && pwd'
 
+      - name: Transfer backend artifact
+        env:
+          DEPLOY_HOST: ${{ vars.DEPLOY_HOST }}
+          DEPLOY_USER: ${{ vars.DEPLOY_USER }}
+        run: |
+          scp \
+            -i ~/.ssh/cicd-deploy \
+            -o IdentitiesOnly=yes \
+            -o StrictHostKeyChecking=yes \
+            -o BatchMode=yes \
+            deployment/backend/*.jar \
+            "$DEPLOY_USER@$DEPLOY_HOST:/opt/cicd-lab/app.jar.new"
+
+
+      - name: Activate backend deployment
+        env:
+          DEPLOY_HOST: ${{ vars.DEPLOY_HOST }}
+          DEPLOY_USER: ${{ vars.DEPLOY_USER }}
+        run: |
+          ssh \
+            -i ~/.ssh/cicd-deploy \
+            -o IdentitiesOnly=yes \
+            -o StrictHostKeyChecking=yes \
+            -o BatchMode=yes \
+            "$DEPLOY_USER@$DEPLOY_HOST" \
+            'set -e
+             chmod 644 /opt/cicd-lab/app.jar.new
+             mv -f /opt/cicd-lab/app.jar.new /opt/cicd-lab/app.jar
+             sudo -n systemctl restart cicd-lab'
 
 
