@@ -208,17 +208,22 @@ jobs:
               --max-time 5 \
               http://127.0.0.1:8080/actuator/health'
 
+      
       - name: Verify public API
         env:
           DEPLOY_HOST: ${{ vars.DEPLOY_HOST }}
+          EXPECTED_VERSION: "1.2.0"
         run: |
+          set -o pipefail
+
           curl --fail --silent --show-error \
             --max-time 10 \
             "http://$DEPLOY_HOST/api/message" \
-            | jq -e '
+            | jq -e --arg version "$EXPECTED_VERSION" '
                 (.message | type == "string") and
-                (.version | type == "string")
+                (.version == $version)
               '
+
 
 
       - name: Verify frontend deployment
